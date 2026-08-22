@@ -145,7 +145,7 @@ export function Navbar({ storeName }: { storeName: string }) {
       {mobileOpen && (
         <div
           ref={menuRef}
-          className="animate-menu-in border-t bg-card shadow-card-hover lg:hidden"
+          className="animate-menu-in border-t bg-card/80 shadow-card-hover backdrop-blur-md lg:hidden"
         >
           <div className="mx-auto max-h-[calc(100dvh-4rem)] max-w-7xl overflow-y-auto px-4 py-4 sm:px-6">
             <form onSubmit={submitSearch} className="relative">

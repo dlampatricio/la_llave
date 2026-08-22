@@ -23,17 +23,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         <div className="flex-1 overflow-y-auto p-3">
           <AdminNav />
-        </div>
 
-        <div className="space-y-2 border-t p-3">
-          <ThemeToggle withLabel />
-          <Link
-            href="/"
-            className="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <ExternalLink className="h-4 w-4" aria-hidden="true" /> Ver tienda
-          </Link>
-          <p className="px-3 text-xs text-muted-foreground">Modo demo · datos de prueba</p>
+          <div className="mt-5 space-y-1">
+            <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            Tema
+            </p>
+            <ThemeToggle withLabel />
+            <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            Links
+            </p>
+            <Link
+              href="/"
+              className="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <ExternalLink className="h-4 w-4" aria-hidden="true" /> Ver tienda
+            </Link>
+          </div>
         </div>
       </aside>
 

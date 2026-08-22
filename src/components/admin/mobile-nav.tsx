@@ -1,12 +1,11 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import Link from "next/link";
-import { ExternalLink, Menu } from "lucide-react";
-import { Drawer } from "@/components/ui/drawer";
-import { AdminNav } from "@/components/admin/admin-nav";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { AdminNav } from '@/components/admin/admin-nav';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { Drawer } from '@/components/ui/drawer';
+import { Menu } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 export function MobileNav() {
   const pathname = usePathname();
@@ -19,12 +18,12 @@ export function MobileNav() {
   useEffect(() => {
     if (!open) return;
 
-    const query = window.matchMedia("(min-width: 1024px)");
+    const query = window.matchMedia('(min-width: 1024px)');
     function handleChange(e: MediaQueryListEvent) {
       if (e.matches) setOpen(false);
     }
-    query.addEventListener("change", handleChange);
-    return () => query.removeEventListener("change", handleChange);
+    query.addEventListener('change', handleChange);
+    return () => query.removeEventListener('change', handleChange);
   }, [open]);
 
   return (
@@ -41,15 +40,11 @@ export function MobileNav() {
 
       <Drawer open={open} onClose={() => setOpen(false)} title="Navegación">
         <AdminNav />
-        <div className="mt-5 space-y-2 pt-3">
+        <div className="mt-5 space-y-1">
+          <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            Tema
+          </p>
           <ThemeToggle withLabel />
-          <Link
-            href="/"
-            className="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold uppercase tracking-wide text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <ExternalLink className="h-4 w-4" aria-hidden="true" /> Ver tienda
-          </Link>
-          <p className="px-3 text-xs text-muted-foreground">Modo demo · datos de prueba</p>
         </div>
       </Drawer>
     </>
