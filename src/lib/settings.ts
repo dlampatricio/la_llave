@@ -1,3 +1,5 @@
+import { fetchSettingsRaw, saveSettingsRaw } from "@/lib/db";
+
 export type SiteSettings = {
   storeName: string;
   heroBadge: string;
@@ -53,10 +55,22 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   instagramUrl: 'ig',
 };
 
+/** Combina los ajustes persistentes sobre los valores por defecto. */
 export async function getSettings(): Promise<SiteSettings> {
-  return DEFAULT_SETTINGS;
+  const stored = await fetchSettingsRaw();
+
+  const merged = { ...DEFAULT_SETTINGS };
+  for (const key of Object.keys(merged) as (keyof SiteSettings)[]) {
+    const value = stored?.[key];
+    if (typeof value === "string") {
+      (merged as Record<string, string>)[key] = value;
+    }
+  }
+  return merged;
 }
 
-export async function saveSettings(_values: Partial<SiteSettings>) {
-  return;
+export async function saveSettings(values: Partial<SiteSettings>): Promise<boolean> {
+  const current = await getSettings();
+  const next: Record<string, unknown> = { ...current, ...values };
+  return saveSettingsRaw(next);
 }

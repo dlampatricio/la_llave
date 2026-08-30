@@ -1,19 +1,44 @@
 import {
-  SERVICE_CATEGORIES,
-  SERVICES,
-  serviceCategoriesWithCounts,
-  type MockService,
-} from "@/data/services";
+  fetchServiceCategories,
+  fetchServiceCounts,
+  fetchServices,
+} from "@/lib/db";
 import { normalizeText } from "@/lib/utils";
+import type { MockService } from "@/data/services";
 
 export type ServiceWithCategory = MockService;
 
+export type ServiceCategoryWithCount = {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+  sortOrder: number;
+  _count: { services: number };
+};
+
+async function serviceCategoriesWithCounts(): Promise<ServiceCategoryWithCount[]> {
+  const [categories, counts] = await Promise.all([
+    fetchServiceCategories(),
+    fetchServiceCounts(),
+  ]);
+  return categories.map((c) => ({
+    ...c,
+    _count: { services: counts[c.id]?.services ?? 0 },
+  }));
+}
+
 export async function getHomeServices() {
+  const [categories, services] = await Promise.all([
+    serviceCategoriesWithCounts(),
+    fetchServices(),
+  ]);
+
   return {
-    categories: serviceCategoriesWithCounts()
+    categories: categories
       .filter((c) => c._count.services > 0)
       .slice(0, 8),
-    featured: SERVICES.filter((s) => s.active && s.featured),
+    featured: services.filter((s) => s.active && s.featured),
   };
 }
 
@@ -26,7 +51,12 @@ export async function getServices(params: {
 }) {
   const { q, category, order = "recent", page = 1, pageSize = 12 } = params;
 
-  let filtered = SERVICES.filter((s) => s.active);
+  const [services, categories] = await Promise.all([
+    fetchServices(),
+    serviceCategoriesWithCounts(),
+  ]);
+
+  let filtered = services.filter((s) => s.active);
 
   if (q) {
     const needle = normalizeText(q);
@@ -46,17 +76,19 @@ export async function getServices(params: {
   });
 
   const total = sorted.length;
-  const services = sorted.slice((page - 1) * pageSize, page * pageSize);
+  const servicesPage = sorted.slice((page - 1) * pageSize, page * pageSize);
 
-  return { services, total, categories: serviceCategoriesWithCounts(), page, pageSize };
+  return { services: servicesPage, total, categories, page, pageSize };
 }
 
 export async function getServiceBySlug(slug: string) {
-  return SERVICES.find((s) => s.slug === slug && s.active) ?? null;
+  const services = await fetchServices();
+  return services.find((s) => s.slug === slug && s.active) ?? null;
 }
 
 export async function getRelatedServices(service: ServiceWithCategory, take = 4) {
-  return SERVICES.filter(
+  const services = await fetchServices();
+  return services.filter(
     (s) => s.active && s.category.id === service.category.id && s.id !== service.id,
   ).slice(0, take);
 }
@@ -65,10 +97,15 @@ export async function getServiceCategories() {
   return serviceCategoriesWithCounts();
 }
 
-export function getAllServices() {
-  return SERVICES;
+export async function getAllServices() {
+  return fetchServices();
 }
 
-export function getServiceCategoryList() {
-  return SERVICE_CATEGORIES.map((c) => ({ id: c.id, name: c.name, slug: c.slug }));
+export async function getServiceCategoryList(): Promise<{
+  id: string;
+  name: string;
+  slug: string;
+}[]> {
+  const categories = await fetchServiceCategories();
+  return categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug }));
 }

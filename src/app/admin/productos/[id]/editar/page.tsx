@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
-import { PRODUCTS } from "@/data/catalog";
-import { getCategoryList } from "@/lib/products";
+import { getAllProducts, getCategoryList } from "@/lib/products";
 import { ProductForm } from "@/components/admin/product-form";
 import { PageHeader } from "@/components/admin/page-header";
 
@@ -8,6 +7,10 @@ export const dynamic = "force-dynamic";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const [PRODUCTS, categories] = await Promise.all([
+    getAllProducts(),
+    getCategoryList(),
+  ]);
   const product = PRODUCTS.find((p) => p.id === id) ?? null;
 
   if (!product) notFound();
@@ -22,7 +25,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       />
 
       <ProductForm
-        categories={getCategoryList()}
+        categories={categories}
         initialImages={product.images}
         initial={{
           id: product.id,

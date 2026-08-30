@@ -35,7 +35,7 @@ export default async function SearchPage({
   const productCount = productsResult.total;
   const serviceCount = servicesResult.total;
   const hasResults = productCount > 0 || serviceCount > 0;
-  const suggestion = hasResults ? null : suggestTerm(q);
+  const suggestion = hasResults ? null : await suggestTerm(q);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PackageOpen, PackagePlus, Pencil, SearchX } from "lucide-react";
-import { CATEGORIES, PRODUCTS } from "@/data/catalog";
+import { getAllProducts, getCategoryList } from "@/lib/products";
 import { formatPrice } from "@/lib/utils";
 import { buildPageHref, offerNeedsFix, paginate } from "@/lib/admin-list";
 import { Badge, Card } from "@/components/ui/card";
@@ -36,6 +36,11 @@ export default async function AdminProductsPage({
   searchParams: Promise<Search>;
 }) {
   const sp = await searchParams;
+
+  const [PRODUCTS, categories] = await Promise.all([
+    getAllProducts(),
+    getCategoryList(),
+  ]);
 
   const filtered = PRODUCTS.filter((p) => {
     if (sp["sin-foto"] === "1" && p.images.length > 0) return false;
@@ -100,7 +105,7 @@ export default async function AdminProductsPage({
       <Suspense fallback={null}>
         <AdminListFilters
           basePath="/admin/productos"
-          categories={CATEGORIES}
+          categories={categories}
           searchPlaceholder="Buscar por nombre o código…"
           searchAriaLabel="Buscar productos"
         />

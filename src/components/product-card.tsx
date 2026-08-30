@@ -7,6 +7,7 @@ import { useQuote } from "@/components/quote-provider";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/card";
 import { cn, formatPrice, getDiscountPct } from "@/lib/utils";
+import { toMiniUrl } from "@/lib/image-resize";
 import type { ProductCardData } from "@/lib/types";
 
 function StarRating({ rating }: { rating: number | null }) {
@@ -48,7 +49,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       <Link href={`/productos/${product.slug}`} className="relative block overflow-hidden" style={{ aspectRatio: "1/1" }}>
         {product.image ? (
           <Image
-            src={product.image}
+            src={toMiniUrl(product.image)}
             alt={product.name}
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"

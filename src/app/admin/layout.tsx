@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { AdminNav } from '@/components/admin/admin-nav';
 import { AdminMobileHeader } from '@/components/admin/mobile-header';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { LogoutButton } from '@/components/admin/logout-button';
+import { signOutAction } from './actions';
 import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 
@@ -64,6 +66,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             >
               <ExternalLink className="h-4 w-4" aria-hidden="true" /> Ver tienda
             </Link>
+            <div className="pt-2">
+              <LogoutButton signOutAction={signOutAction} />
+            </div>
           </div>
         </div>
       </aside>

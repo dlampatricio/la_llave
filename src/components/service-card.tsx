@@ -4,6 +4,7 @@ import { MessageCircle } from "lucide-react";
 import { Badge } from "@/components/ui/card";
 import { WhatsAppLink } from "@/components/whatsapp-link";
 import { cn, formatPrice } from "@/lib/utils";
+import { toMiniUrl } from "@/lib/image-resize";
 import { buildServiceWhatsAppMessage, whatsappLink } from "@/lib/quote";
 import type { ServiceCardData } from "@/lib/types";
 
@@ -23,7 +24,7 @@ export function ServiceCard({ service }: { service: ServiceCardData }) {
       <Link href={`/servicios/${service.slug}`} className="relative block overflow-hidden" style={{ aspectRatio: "4/3" }}>
         {service.image ? (
           <Image
-            src={service.image}
+            src={toMiniUrl(service.image)}
             alt={service.name}
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"

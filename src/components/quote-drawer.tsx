@@ -6,6 +6,7 @@ import { IconButton } from '@/components/ui/icon-button';
 import { WhatsAppLink } from '@/components/whatsapp-link';
 import { buildWhatsAppMessage, whatsappLink } from '@/lib/quote';
 import { formatPrice } from '@/lib/utils';
+import { toMiniUrl } from '@/lib/image-resize';
 import { Minus, Plus, Trash2, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -83,7 +84,7 @@ export function QuoteDrawer() {
                   <div className="relative w-20 shrink-0 self-stretch overflow-hidden border bg-muted">
                     {item.image && (
                       <Image
-                        src={item.image}
+                        src={toMiniUrl(item.image)}
                         alt={item.name}
                         fill
                         className="object-cover"

@@ -1,12 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { PRODUCTS } from "@/data/catalog";
+import { fetchProducts } from "@/lib/db";
 import type { SiteSettings } from "@/lib/settings";
 
-const STOCK_COUNT = PRODUCTS.filter((p) => p.active).length.toLocaleString("es-MX");
-
-export function Hero({ settings }: { settings: SiteSettings }) {
+export async function Hero({ settings }: { settings: SiteSettings }) {
+  const products = await fetchProducts();
+  const STOCK_COUNT = products.filter((p) => p.active).length.toLocaleString("es-MX");
   return (
     <section className="relative overflow-hidden" style={{ minHeight: 480 }}>
       <Image

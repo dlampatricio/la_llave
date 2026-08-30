@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { PhotoLightbox, type LightboxPhoto } from "@/components/photo-lightbox";
 import { cn } from "@/lib/utils";
+import { toMiniUrl } from "@/lib/image-resize";
 
 export function ProductGallery({ images, name }: { images: string[]; name: string }) {
   const [selected, setSelected] = useState(0);
@@ -62,7 +63,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
               aria-label={`Ver foto ${i + 1}`}
               aria-current={selected === i}
             >
-              <Image src={p.src} alt={`${name} — foto ${i + 1}`} fill sizes="25vw" className="object-cover" />
+              <Image src={toMiniUrl(p.src)} alt={`${name} — foto ${i + 1}`} fill sizes="25vw" className="object-cover" />
             </button>
           ))}
         </div>

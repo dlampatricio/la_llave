@@ -4,12 +4,14 @@ import { DeleteForm } from '@/components/admin/delete-form';
 import { EmptyState } from '@/components/admin/empty-state';
 import { PageHeader } from '@/components/admin/page-header';
 import { Card } from '@/components/ui/card';
-import { CATEGORIES, PRODUCTS } from '@/data/catalog';
+import { getCategories } from '@/lib/products';
 import { Tags } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminCategoriesPage() {
+export default async function AdminCategoriesPage() {
+  const categories = await getCategories();
+
   return (
     <div className="max-w-3xl">
       <PageHeader
@@ -27,11 +29,11 @@ export default function AdminCategoriesPage() {
       <Card>
         <div className="border-b px-5 py-3">
           <h2 className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-            Categorías existentes ({CATEGORIES.length})
+            Categorías existentes ({categories.length})
           </h2>
         </div>
 
-        {CATEGORIES.length === 0 ? (
+        {categories.length === 0 ? (
           <EmptyState
             icon={Tags}
             title="No hay categorías"
@@ -39,7 +41,7 @@ export default function AdminCategoriesPage() {
           />
         ) : (
           <ul className="divide-y">
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <li
                 key={cat.id}
                 className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:flex-nowrap"
@@ -47,8 +49,8 @@ export default function AdminCategoriesPage() {
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold">{cat.name}</div>
                   <div className="text-xs text-muted-foreground">
-                    /{cat.slug} · {PRODUCTS.filter((p) => p.category.id === cat.id).length} producto
-                    {PRODUCTS.filter((p) => p.category.id === cat.id).length === 1 ? '' : 's'}
+                    /{cat.slug} · {cat._count.products} producto
+                    {cat._count.products === 1 ? '' : 's'}
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">

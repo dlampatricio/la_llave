@@ -1,15 +1,45 @@
-import { CATEGORIES, PRODUCTS, categoriesWithCounts, type MockProduct } from "@/data/catalog";
+import {
+  fetchCategories,
+  fetchCategoryCounts,
+  fetchProducts,
+} from "@/lib/db";
 import { normalizeText } from "@/lib/utils";
+import type { MockProduct } from "@/data/catalog";
 
 export type ProductWithCategory = MockProduct;
 
+export type CategoryWithCount = {
+  id: string;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+  sortOrder: number;
+  _count: { products: number };
+};
+
+async function categoriesWithCounts(): Promise<CategoryWithCount[]> {
+  const [categories, counts] = await Promise.all([
+    fetchCategories(),
+    fetchCategoryCounts(),
+  ]);
+  return categories.map((c) => ({
+    ...c,
+    _count: { products: counts[c.id]?.products ?? 0 },
+  }));
+}
+
 export async function getHomeData() {
+  const [categories, products] = await Promise.all([
+    categoriesWithCounts(),
+    fetchProducts(),
+  ]);
+
   return {
-    categories: categoriesWithCounts()
+    categories: categories
       .filter((c) => c._count.products > 0)
       .slice(0, 8),
-    featured: PRODUCTS.filter((p) => p.active && p.featured),
-    onSale: PRODUCTS.filter((p) => p.active && p.onSale),
+    featured: products.filter((p) => p.active && p.featured),
+    onSale: products.filter((p) => p.active && p.onSale),
   };
 }
 
@@ -23,7 +53,12 @@ export async function getProducts(params: {
 }) {
   const { q, category, onSale, order = "recent", page = 1, pageSize = 12 } = params;
 
-  let filtered = PRODUCTS.filter((p) => p.active);
+  const [products, categories] = await Promise.all([
+    fetchProducts(),
+    categoriesWithCounts(),
+  ]);
+
+  let filtered = products.filter((p) => p.active);
 
   if (q) {
     const needle = normalizeText(q);
@@ -44,17 +79,19 @@ export async function getProducts(params: {
   });
 
   const total = sorted.length;
-  const products = sorted.slice((page - 1) * pageSize, page * pageSize);
+  const productsPage = sorted.slice((page - 1) * pageSize, page * pageSize);
 
-  return { products, total, categories: categoriesWithCounts(), page, pageSize };
+  return { products: productsPage, total, categories, page, pageSize };
 }
 
 export async function getProductBySlug(slug: string) {
-  return PRODUCTS.find((p) => p.slug === slug && p.active) ?? null;
+  const products = await fetchProducts();
+  return products.find((p) => p.slug === slug && p.active) ?? null;
 }
 
 export async function getRelatedProducts(product: ProductWithCategory, take = 4) {
-  return PRODUCTS.filter(
+  const products = await fetchProducts();
+  return products.filter(
     (p) => p.active && p.category.id === product.category.id && p.id !== product.id,
   ).slice(0, take);
 }
@@ -63,10 +100,15 @@ export async function getCategories() {
   return categoriesWithCounts();
 }
 
-export function getAllProducts() {
-  return PRODUCTS;
+export async function getAllProducts() {
+  return fetchProducts();
 }
 
-export function getCategoryList() {
-  return CATEGORIES.map((c) => ({ id: c.id, name: c.name, slug: c.slug }));
+export async function getCategoryList(): Promise<{
+  id: string;
+  name: string;
+  slug: string;
+}[]> {
+  const categories = await fetchCategories();
+  return categories.map((c) => ({ id: c.id, name: c.name, slug: c.slug }));
 }

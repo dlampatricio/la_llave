@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Pencil, SearchX, Wrench, WrenchIcon } from "lucide-react";
-import { SERVICES, SERVICE_CATEGORIES } from "@/data/services";
+import { getAllServices, getServiceCategoryList } from "@/lib/services";
 import { formatPrice } from "@/lib/utils";
 import { buildPageHref, paginate } from "@/lib/admin-list";
 import { Badge, Card } from "@/components/ui/card";
@@ -26,6 +26,11 @@ export default async function AdminServicesPage({
   searchParams: Promise<Search>;
 }) {
   const sp = await searchParams;
+
+  const [SERVICES, serviceCategories] = await Promise.all([
+    getAllServices(),
+    getServiceCategoryList(),
+  ]);
 
   const filtered = SERVICES.filter((s) => {
     if (sp.q) {
@@ -63,7 +68,7 @@ export default async function AdminServicesPage({
       <Suspense fallback={null}>
         <AdminListFilters
           basePath="/admin/servicios"
-          categories={SERVICE_CATEGORIES}
+          categories={serviceCategories}
           searchPlaceholder="Buscar por nombre o categoría…"
           searchAriaLabel="Buscar servicios"
         />

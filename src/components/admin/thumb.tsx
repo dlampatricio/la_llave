@@ -1,5 +1,6 @@
 import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toMiniUrl } from "@/lib/image-resize";
 
 /**
  * Miniatura de imagen para listas del admin. Centraliza el uso de <img>
@@ -24,7 +25,7 @@ export function Thumb({
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={alt} className="h-full w-full object-cover" loading="lazy" />
+        <img src={toMiniUrl(src)} alt={alt} className="h-full w-full object-cover" loading="lazy" />
       ) : (
         <ImageOff className="h-4 w-4 text-muted-foreground/60" aria-hidden="true" />
       )}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SectionHeader } from "@/components/section-header";
+import { toMiniUrl } from "@/lib/image-resize";
 
 type ServiceCategory = {
   name: string;
@@ -24,7 +25,7 @@ export function ServiceCategoryGrid({ categories }: { categories: ServiceCategor
           >
             {cat.imageUrl ? (
               <Image
-                src={cat.imageUrl}
+                src={toMiniUrl(cat.imageUrl)}
                 alt={cat.name}
                 fill
                 sizes="(min-width: 1024px) 25vw, 50vw"

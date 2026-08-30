@@ -9,16 +9,13 @@ import { Check, Pencil, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
+import { ImageManager } from "@/components/admin/image-manager";
 
-const categorySchema = z.object({
+const categoryNameSchema = z.object({
   name: z.string().trim().min(2, "El nombre es obligatorio (mínimo 2 caracteres)"),
-  imageUrl: z
-    .string()
-    .trim()
-    .refine((v) => v === "" || /^https?:\/\/\S+$/.test(v), "Ingresa una URL válida (https://…)"),
 });
 
-type CategoryFormValues = z.infer<typeof categorySchema>;
+type CategoryNameValues = z.infer<typeof categoryNameSchema>;
 
 type Props = {
   action: (input: { name: string; imageUrl?: string }) => Promise<void>;
@@ -29,29 +26,28 @@ type Props = {
 export function CategoryForm({ action, initial, compact }: Props) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
+  const [images, setImages] = useState<string[]>(initial?.imageUrl ? [initial.imageUrl] : []);
 
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<CategoryFormValues>({
-    resolver: zodResolver(categorySchema),
-    defaultValues: {
-      name: initial?.name ?? "",
-      imageUrl: initial?.imageUrl ?? "",
-    },
+  } = useForm<CategoryNameValues>({
+    resolver: zodResolver(categoryNameSchema),
+    defaultValues: { name: initial?.name ?? "" },
   });
 
-  async function onSubmit(values: CategoryFormValues) {
-    await action({ name: values.name, imageUrl: values.imageUrl || undefined });
+  async function onSubmit(values: CategoryNameValues) {
+    await action({ name: values.name, imageUrl: images[0] || undefined });
     reset(values);
     setEditing(false);
     router.refresh();
   }
 
   function cancelEdit() {
-    reset();
+    reset({ name: initial?.name ?? "" });
+    setImages(initial?.imageUrl ? [initial.imageUrl] : []);
     setEditing(false);
   }
 
@@ -89,19 +85,22 @@ export function CategoryForm({ action, initial, compact }: Props) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto]"
+      className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto]"
     >
       <div>
         <Label htmlFor="cat-name">Nombre</Label>
         <Input id="cat-name" {...register("name")} placeholder="Ej: Pinturas" />
         <FieldError message={errors.name?.message} />
       </div>
-      <div>
-        <Label htmlFor="cat-image">URL de imagen</Label>
-        <Input id="cat-image" {...register("imageUrl")} placeholder="https://…" />
-        <FieldError message={errors.imageUrl?.message} />
+      <div className="sm:self-end">
+        <ImageManager
+          images={images}
+          onChange={setImages}
+          max={1}
+          label="Imagen de la categoría"
+        />
       </div>
-      <div className="flex items-end">
+      <div className="flex items-end sm:col-span-2">
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Guardando…" : "Guardar"}
         </Button>

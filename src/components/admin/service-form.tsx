@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useState } from "react";
@@ -32,6 +32,7 @@ export function ServiceForm({ categories, initial, initialImages = [] }: Props) 
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<ServiceFormValues>({
@@ -79,14 +80,25 @@ export function ServiceForm({ categories, initial, initialImages = [] }: Props) 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="categoryId">Categoría *</Label>
-            <Select id="categoryId" {...register("categoryId")}>
-              <option value="">Selecciona…</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </Select>
+            <Controller
+              name="categoryId"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  id="categoryId"
+                  value={field.value ?? ""}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                >
+                  <option value="">Selecciona…</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            />
             <FieldError message={errors.categoryId?.message} />
           </div>
           <div>
@@ -112,11 +124,22 @@ export function ServiceForm({ categories, initial, initialImages = [] }: Props) 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor="badge">Etiqueta</Label>
-            <Select id="badge" {...register("badge")}>
-              <option value="">Sin etiqueta</option>
-              <option value="NUEVO">NUEVO</option>
-              <option value="OFERTA">OFERTA</option>
-            </Select>
+            <Controller
+              name="badge"
+              control={control}
+              render={({ field }) => (
+                <Select
+                  id="badge"
+                  value={field.value ?? ""}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                >
+                  <option value="">Sin etiqueta</option>
+                  <option value="NUEVO">NUEVO</option>
+                  <option value="OFERTA">OFERTA</option>
+                </Select>
+              )}
+            />
           </div>
         </div>
 

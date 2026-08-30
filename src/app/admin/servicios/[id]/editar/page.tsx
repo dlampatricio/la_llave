@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
-import { SERVICES } from "@/data/services";
-import { getServiceCategoryList } from "@/lib/services";
+import { getAllServices, getServiceCategoryList } from "@/lib/services";
 import { ServiceForm } from "@/components/admin/service-form";
 import { PageHeader } from "@/components/admin/page-header";
 
@@ -8,6 +7,10 @@ export const dynamic = "force-dynamic";
 
 export default async function EditServicePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const [SERVICES, categories] = await Promise.all([
+    getAllServices(),
+    getServiceCategoryList(),
+  ]);
   const service = SERVICES.find((s) => s.id === id) ?? null;
 
   if (!service) notFound();
@@ -22,7 +25,7 @@ export default async function EditServicePage({ params }: { params: Promise<{ id
       />
 
       <ServiceForm
-        categories={getServiceCategoryList()}
+        categories={categories}
         initialImages={service.images}
         initial={{
           id: service.id,

@@ -8,8 +8,8 @@ import {
   TriangleAlert,
   Wrench,
 } from "lucide-react";
-import { CATEGORIES, PRODUCTS, categoriesWithCounts } from "@/data/catalog";
-import { SERVICES } from "@/data/services";
+import { getAllProducts, getCategories } from "@/lib/products";
+import { getAllServices } from "@/lib/services";
 import { offerNeedsFix } from "@/lib/admin-list";
 import { Card } from "@/components/ui/card";
 import { ButtonLink } from "@/components/ui/button";
@@ -17,7 +17,12 @@ import { PageHeader } from "@/components/admin/page-header";
 
 export const dynamic = "force-dynamic";
 
-export default function AdminDashboard() {
+export default async function AdminDashboard() {
+  const [PRODUCTS, SERVICES, categoriesWithCounts] = await Promise.all([
+    getAllProducts(),
+    getAllServices(),
+    getCategories(),
+  ]);
   const activeProducts = PRODUCTS.filter((p) => p.active);
   const onSaleCount = activeProducts.filter((p) => p.onSale).length;
   const featuredCount = activeProducts.filter((p) => p.featured).length;
@@ -51,7 +56,7 @@ export default function AdminDashboard() {
     },
     {
       label: "Categorías vacías",
-      count: CATEGORIES.filter((c) => !PRODUCTS.some((p) => p.category.id === c.id)).length,
+      count: categoriesWithCounts.filter((c) => c._count.products === 0).length,
       href: "/admin/categorias",
     },
   ];
@@ -67,7 +72,7 @@ export default function AdminDashboard() {
     },
   ];
 
-  const categoryCounts = [...categoriesWithCounts()].sort(
+  const categoryCounts = [...categoriesWithCounts].sort(
     (a, b) => b._count.products - a._count.products,
   );
   const maxCategoryCount = Math.max(...categoryCounts.map((c) => c._count.products), 1);

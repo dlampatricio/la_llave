@@ -1,5 +1,4 @@
-import { PRODUCTS } from "@/data/catalog";
-import { SERVICES } from "@/data/services";
+import { fetchProducts, fetchServices } from "@/lib/db";
 import { normalizeText } from "@/lib/utils";
 
 function levenshtein(a: string, b: string) {
@@ -27,16 +26,21 @@ function thresholdFor(length: number) {
   return 3;
 }
 
-function buildSearchTerms() {
+async function buildSearchTerms() {
+  const [products, services] = await Promise.all([
+    fetchProducts(),
+    fetchServices(),
+  ]);
+
   const terms = new Set<string>();
 
-  for (const p of PRODUCTS) {
+  for (const p of products) {
     if (!p.active) continue;
     terms.add(p.name);
     if (p.sku) terms.add(p.sku);
     terms.add(p.category.name);
   }
-  for (const s of SERVICES) {
+  for (const s of services) {
     if (!s.active) continue;
     terms.add(s.name);
     terms.add(s.category.name);
@@ -51,13 +55,15 @@ function buildSearchTerms() {
   return [...terms];
 }
 
-export function suggestTerm(q: string): string | null {
+export async function suggestTerm(q: string): Promise<string | null> {
   const query = normalizeText(q).trim();
   if (!query) return null;
 
+  const searchTerms = await buildSearchTerms();
+
   let best: { term: string; distance: number; length: number } | null = null;
 
-  for (const term of buildSearchTerms()) {
+  for (const term of searchTerms) {
     const normalized = normalizeText(term);
     const pairs: [string, string][] = [[query, normalized]];
     const queryWords = query.split(/\s+/);

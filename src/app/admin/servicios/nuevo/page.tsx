@@ -2,8 +2,8 @@ import { getServiceCategoryList } from "@/lib/services";
 import { ServiceForm } from "@/components/admin/service-form";
 import { PageHeader } from "@/components/admin/page-header";
 
-export default function NewServicePage() {
-  const categories = getServiceCategoryList();
+export default async function NewServicePage() {
+  const categories = await getServiceCategoryList();
 
   return (
     <div className="max-w-5xl">
