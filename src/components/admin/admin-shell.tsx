@@ -24,7 +24,7 @@ export function AdminShell({
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
-      <AdminMobileHeader />
+      <AdminMobileHeader signOutAction={signOutAction} />
 
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r bg-card lg:flex">
         <div className="flex items-center gap-2.5 border-b px-4 py-5">

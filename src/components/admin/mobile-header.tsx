@@ -6,7 +6,7 @@ import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-export function AdminMobileHeader() {
+export function AdminMobileHeader({ signOutAction }: { signOutAction: () => Promise<void> }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export function AdminMobileHeader() {
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3">
         <div className="flex min-w-0 items-center gap-3">
-          <MobileNav />
+          <MobileNav signOutAction={signOutAction} />
           <Link href="/admin" className="flex items-center gap-2.5">
             <span className="font-display text-lg font-extrabold uppercase tracking-tight">
               La Llave

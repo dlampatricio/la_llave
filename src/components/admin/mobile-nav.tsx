@@ -2,12 +2,13 @@
 
 import { AdminNav } from '@/components/admin/admin-nav';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { LogoutButton } from '@/components/admin/logout-button';
 import { Drawer } from '@/components/ui/drawer';
 import { Menu } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-export function MobileNav() {
+export function MobileNav({ signOutAction }: { signOutAction: () => Promise<void> }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -38,7 +39,7 @@ export function MobileNav() {
         <Menu className="h-4 w-4" aria-hidden="true" />
       </button>
 
-      <Drawer open={open} onClose={() => setOpen(false)} title="Navegación">
+      <Drawer open={open} onClose={() => setOpen(false)} title="Navegación" footer={<LogoutButton signOutAction={signOutAction} />}>
         <AdminNav />
         <div className="mt-5 space-y-1">
           <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
