@@ -117,7 +117,7 @@ export default async function AdminDashboard() {
         ))}
       </div>
 
-      <Card className="mt-8 min-w-0 p-5">
+      <Card className="mt-6 min-w-0 p-5">
         <h2 className="font-display mb-1 text-2xl font-extrabold uppercase tracking-tight">
           Salud del catálogo
         </h2>
@@ -158,8 +158,8 @@ export default async function AdminDashboard() {
         </ul>
       </Card>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Card className="min-w-0 p-5">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Card className="flex min-w-0 flex-col p-5">
           <h2 className="font-display mb-1 text-2xl font-extrabold uppercase tracking-tight">
             Visibilidad y promoción
           </h2>
@@ -185,14 +185,14 @@ export default async function AdminDashboard() {
           </ul>
         </Card>
 
-        <Card className="min-w-0 p-5">
+        <Card className="flex min-w-0 flex-col p-5">
           <h2 className="font-display mb-1 text-2xl font-extrabold uppercase tracking-tight">
             Productos por categoría
           </h2>
           <p className="mb-4 text-sm text-muted-foreground">
             Qué tan repartido está tu catálogo.
           </p>
-          <ul className="space-y-3">
+          <ul className="flex flex-1 flex-col justify-center space-y-3">
             {categoryCounts.map((c) => (
               <li key={c.id}>
                 <div className="mb-1 flex items-baseline justify-between gap-2 text-sm">
@@ -213,7 +213,7 @@ export default async function AdminDashboard() {
         </Card>
       </div>
 
-      <Card className="mt-4 min-w-0 p-5">
+      <Card className="mt-6 min-w-0 p-5">
         <h2 className="font-display mb-1 text-2xl font-extrabold uppercase tracking-tight">
           Accesos rápidos
         </h2>

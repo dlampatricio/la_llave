@@ -1,14 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
-import { Check } from "lucide-react";
 import { saveSiteSettings } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/form";
+import { useToast } from "@/components/toast-provider";
 import type { SiteSettings } from "@/lib/settings";
 
 const optionalUrl = z
@@ -125,13 +124,13 @@ const SECTIONS: {
 
 export function SettingsForm({ settings }: { settings: SiteSettings }) {
   const router = useRouter();
-  const [saved, setSaved] = useState(false);
+  const { toast } = useToast();
 
   const {
     register,
     handleSubmit,
     watch,
-    formState: { errors, isSubmitting, isDirty },
+    formState: { errors, isSubmitting },
   } = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsSchema),
     defaultValues: settings,
@@ -141,10 +140,11 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
   const heroImage = watch("heroImage");
 
   async function onSubmit(values: SettingsFormValues) {
-    await saveSiteSettings(values);
-    setSaved(true);
+    const result = await saveSiteSettings(values);
+    if (result.success) {
+      toast(result.message, "success");
+    }
     router.refresh();
-    setTimeout(() => setSaved(false), 3000);
   }
 
   return (
@@ -190,18 +190,10 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
         </section>
       ))}
 
-      <div className="flex items-center gap-3 border bg-card p-4 shadow-card-hover">
+      <div className="flex justify-end gap-3 border bg-card p-4 shadow-card-hover">
         <Button type="submit" size="lg" disabled={isSubmitting}>
           {isSubmitting ? "Guardando…" : "Guardar cambios"}
         </Button>
-        {saved && (
-          <span className="flex items-center gap-1.5 text-sm font-semibold text-success">
-            <Check className="h-4 w-4" /> ¡Cambios publicados!
-          </span>
-        )}
-        {!saved && isDirty && !isSubmitting && (
-          <span className="text-sm text-muted-foreground">Tienes cambios sin guardar.</span>
-        )}
       </div>
     </form>
   );

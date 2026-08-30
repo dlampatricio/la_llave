@@ -4,10 +4,12 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Checkbox, FieldError, Input, Label, Select, Textarea } from "@/components/ui/form";
 import { createService, updateService } from "@/app/admin/actions";
 import { ImageManager } from "@/components/admin/image-manager";
+import { useToast } from "@/components/toast-provider";
 
 const serviceSchema = z.object({
   name: z.string().min(2, "El nombre es obligatorio (mínimo 2 caracteres)"),
@@ -28,6 +30,8 @@ type Props = {
 };
 
 export function ServiceForm({ categories, initial, initialImages = [] }: Props) {
+  const router = useRouter();
+  const { toast } = useToast();
   const [images, setImages] = useState<string[]>(initialImages);
 
   const {
@@ -63,9 +67,12 @@ export function ServiceForm({ categories, initial, initialImages = [] }: Props) 
     };
     if (initial?.id) {
       await updateService(initial.id, data);
+      toast("Servicio actualizado correctamente", "success");
     } else {
       await createService(data);
+      toast("Servicio creado correctamente", "success");
     }
+    router.push("/admin/servicios");
   }
 
   return (
@@ -143,12 +150,12 @@ export function ServiceForm({ categories, initial, initialImages = [] }: Props) 
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-6 border p-4">
-          <label className="flex items-center gap-2 text-sm font-semibold">
+        <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 border p-4">
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
             <Checkbox {...register("featured")} />
             Destacado en la portada
           </label>
-          <label className="flex items-center gap-2 text-sm font-semibold">
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
             <Checkbox {...register("active")} />
             Visible en la web
           </label>

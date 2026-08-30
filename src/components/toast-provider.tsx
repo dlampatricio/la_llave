@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import { CheckCircle2, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type ToastTone = "add" | "remove";
+type ToastTone = "add" | "remove" | "success";
 type Toast = { id: number; message: string; tone: ToastTone };
 
 type ToastContextValue = {
@@ -38,11 +38,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             role="status"
             className={cn(
               "animate-toast-in pointer-events-auto flex items-center gap-2.5 border bg-card px-4 py-2.5 text-sm font-semibold shadow-card-hover",
-              t.tone === "add" ? "border-primary" : "border-destructive",
+              t.tone === "remove"
+                ? "border-destructive"
+                : t.tone === "success"
+                  ? "border-success"
+                  : "border-primary",
             )}
           >
             {t.tone === "add" ? (
               <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
+            ) : t.tone === "success" ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
             ) : (
               <Trash2 className="h-4 w-4 shrink-0 text-destructive" />
             )}

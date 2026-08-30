@@ -1,18 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { IconButton } from "@/components/ui/icon-button";
+import { useToast } from "@/components/toast-provider";
 
 type DeleteFormProps = {
-  action: () => Promise<void>;
+  action: () => Promise<{ success: boolean; message: string }>;
   label: string;
   entity?: string;
+  message?: string;
 };
 
-export function DeleteForm({ action, label, entity = "elemento" }: DeleteFormProps) {
+export function DeleteForm({ action, label, entity = "elemento", message }: DeleteFormProps) {
+  const router = useRouter();
+  const { toast } = useToast();
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
 
@@ -23,8 +28,12 @@ export function DeleteForm({ action, label, entity = "elemento" }: DeleteFormPro
   async function handleConfirm() {
     setPending(true);
     try {
-      await action();
+      const result = await action();
+      if (result.success) {
+        toast(message ?? result.message, "remove");
+      }
       setConfirming(false);
+      router.push("/admin");
     } finally {
       setPending(false);
     }

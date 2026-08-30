@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
 import { ImageManager } from "@/components/admin/image-manager";
+import { useToast } from "@/components/toast-provider";
 
 const categoryNameSchema = z.object({
   name: z.string().trim().min(2, "El nombre es obligatorio (mínimo 2 caracteres)"),
@@ -18,13 +19,14 @@ const categoryNameSchema = z.object({
 type CategoryNameValues = z.infer<typeof categoryNameSchema>;
 
 type Props = {
-  action: (input: { name: string; imageUrl?: string }) => Promise<void>;
+  action: (input: { name: string; imageUrl?: string }) => Promise<{ success: boolean; message: string }>;
   initial?: { name: string; imageUrl?: string };
   compact?: boolean;
 };
 
 export function CategoryForm({ action, initial, compact }: Props) {
   const router = useRouter();
+  const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [images, setImages] = useState<string[]>(initial?.imageUrl ? [initial.imageUrl] : []);
 
@@ -39,7 +41,10 @@ export function CategoryForm({ action, initial, compact }: Props) {
   });
 
   async function onSubmit(values: CategoryNameValues) {
-    await action({ name: values.name, imageUrl: images[0] || undefined });
+    const result = await action({ name: values.name, imageUrl: images[0] || undefined });
+    if (result.success) {
+      toast(initial?.name ? "Categoría actualizada correctamente" : result.message, "success");
+    }
     reset(values);
     setEditing(false);
     router.refresh();
@@ -85,14 +90,17 @@ export function CategoryForm({ action, initial, compact }: Props) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto]"
+      className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
     >
-      <div>
+      <div className="sm:self-start">
         <Label htmlFor="cat-name">Nombre</Label>
         <Input id="cat-name" {...register("name")} placeholder="Ej: Pinturas" />
         <FieldError message={errors.name?.message} />
+        <p className="mt-1 text-xs text-muted-foreground">
+          Usa un nombre claro y corto para la categoría.
+        </p>
       </div>
-      <div className="sm:self-end">
+      <div>
         <ImageManager
           images={images}
           onChange={setImages}
@@ -100,7 +108,7 @@ export function CategoryForm({ action, initial, compact }: Props) {
           label="Imagen de la categoría"
         />
       </div>
-      <div className="flex items-end sm:col-span-2">
+      <div className="flex items-end justify-end sm:col-span-2">
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Guardando…" : "Guardar"}
         </Button>

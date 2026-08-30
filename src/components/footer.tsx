@@ -1,7 +1,7 @@
 import type { SiteSettings } from '@/lib/settings';
 import Link from 'next/link';
-import { categoriesWithCounts } from '@/data/catalog';
-import { serviceCategoriesWithCounts } from '@/data/services';
+
+type FooterLink = { label: string; href: string };
 
 function FacebookIcon({ className }: { className?: string }) {
   return (
@@ -30,45 +30,45 @@ function InstagramIcon({ className }: { className?: string }) {
   );
 }
 
-const PRODUCT_LINKS = categoriesWithCounts()
-  .filter((c) => c._count.products > 0)
-  .map((c) => ({ label: c.name, href: `/productos?categoria=${c.slug}` }));
+export function Footer({
+  settings,
+  productCategories,
+  serviceCategories,
+}: {
+  settings: SiteSettings;
+  productCategories: FooterLink[];
+  serviceCategories: FooterLink[];
+}) {
+  const columns = [
+    {
+      heading: 'Productos',
+      links: productCategories,
+    },
+    {
+      heading: 'Servicios',
+      links: serviceCategories,
+    },
+    {
+      heading: 'Ayuda',
+      links: [
+        { label: 'Cómo hacer un pedido', href: '/ayuda#como-pedir' },
+        { label: 'Pedidos por mayoreo', href: '/ayuda#mayoreo' },
+        { label: 'Preguntas frecuentes', href: '/ayuda#faq' },
+        { label: 'Ofertas de la semana', href: '/productos?ofertas=1' },
+        { label: 'Nuevos productos', href: '/productos' },
+      ],
+    },
+    {
+      heading: 'La Ferretería',
+      links: [
+        { label: 'Sobre La Llave', href: '/nosotros' },
+        { label: 'Contáctanos', href: '/contacto' },
+        { label: 'Aviso de privacidad', href: '/aviso-de-privacidad' },
+        { label: 'Términos de venta', href: '/terminos-de-venta' },
+      ],
+    },
+  ];
 
-const SERVICE_LINKS = serviceCategoriesWithCounts()
-  .filter((c) => c._count.services > 0)
-  .map((c) => ({ label: c.name, href: `/servicios?categoria=${c.slug}` }));
-
-const COLUMNS = [
-  {
-    heading: 'Productos',
-    links: PRODUCT_LINKS,
-  },
-  {
-    heading: 'Servicios',
-    links: SERVICE_LINKS,
-  },
-  {
-    heading: 'Ayuda',
-    links: [
-      { label: 'Cómo hacer un pedido', href: '/ayuda#como-pedir' },
-      { label: 'Pedidos por mayoreo', href: '/ayuda#mayoreo' },
-      { label: 'Preguntas frecuentes', href: '/ayuda#faq' },
-      { label: 'Ofertas de la semana', href: '/productos?ofertas=1' },
-      { label: 'Nuevos productos', href: '/productos' },
-    ],
-  },
-  {
-    heading: 'La Ferretería',
-    links: [
-      { label: 'Sobre La Llave', href: '/nosotros' },
-      { label: 'Contáctanos', href: '/contacto' },
-      { label: 'Aviso de privacidad', href: '/aviso-de-privacidad' },
-      { label: 'Términos de venta', href: '/terminos-de-venta' },
-    ],
-  },
-];
-
-export function Footer({ settings }: { settings: SiteSettings }) {
   return (
     <footer className="border-t bg-card pb-8 pt-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -110,7 +110,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             )}
           </div>
 
-          {COLUMNS.map((col) => (
+          {columns.map((col) => (
             <div key={col.heading}>
               <div className="mb-4 text-xs font-bold uppercase tracking-widest text-primary">
                 {col.heading}

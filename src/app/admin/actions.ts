@@ -97,9 +97,11 @@ export async function deleteImageAction(url: string): Promise<void> {
 /* Productos                                                          */
 /* ------------------------------------------------------------------ */
 
-export async function createProduct(input: ProductInput) {
+type ActionResult = { success: boolean; message: string };
+
+export async function createProduct(input: ProductInput): Promise<ActionResult> {
   const client = getAdminClient();
-  if (!client) return;
+  if (!client) return { success: false, message: "El backend no está configurado." };
 
   const baseSlug = slugify(input.name) || "producto";
   const slug = await ensureUniqueSlug("products", baseSlug);
@@ -125,11 +127,13 @@ export async function createProduct(input: ProductInput) {
   revalidatePath("/", "layout");
   revalidatePath("/productos", "layout");
   revalidatePath("/admin/productos");
+
+  return { success: true, message: "Producto creado correctamente" };
 }
 
-export async function updateProduct(id: string, input: ProductInput) {
+export async function updateProduct(id: string, input: ProductInput): Promise<ActionResult> {
   const client = getAdminClient();
-  if (!client) return;
+  if (!client) return { success: false, message: "El backend no está configurado." };
 
   const baseSlug = slugify(input.name) || "producto";
   const slug = await ensureUniqueSlug("products", baseSlug, id);
@@ -159,11 +163,13 @@ export async function updateProduct(id: string, input: ProductInput) {
   revalidatePath("/", "layout");
   revalidatePath("/productos", "layout");
   revalidatePath("/admin/productos");
+
+  return { success: true, message: "Producto actualizado correctamente" };
 }
 
-export async function deleteProduct(id: string) {
+export async function deleteProduct(id: string): Promise<ActionResult> {
   const client = getAdminClient();
-  if (!client) return;
+  if (!client) return { success: false, message: "El backend no está configurado." };
 
   const { data } = await client.from("products").select("images").eq("id", id).single();
   const product = data as { images?: string[] } | null;
@@ -177,6 +183,8 @@ export async function deleteProduct(id: string) {
   revalidatePath("/", "layout");
   revalidatePath("/productos", "layout");
   revalidatePath("/admin/productos");
+
+  return { success: true, message: "Producto eliminado correctamente" };
 }
 
 const PRODUCT_TOGGLE: Record<string, string> = {
@@ -208,9 +216,9 @@ export async function toggleProduct(id: string, field: "active" | "featured" | "
 /* Categorías de productos                                            */
 /* ------------------------------------------------------------------ */
 
-export async function createCategory(input: { name: string; imageUrl?: string }) {
+export async function createCategory(input: { name: string; imageUrl?: string }): Promise<ActionResult> {
   const client = getAdminClient();
-  if (!client) return;
+  if (!client) return { success: false, message: "El backend no está configurado." };
 
   const baseSlug = slugify(input.name) || "categoria";
   const slug = await ensureUniqueSlug("categories", baseSlug);
@@ -224,14 +232,16 @@ export async function createCategory(input: { name: string; imageUrl?: string })
 
   revalidatePath("/", "layout");
   revalidatePath("/admin/categorias");
+
+  return { success: true, message: "Categoría creada correctamente" };
 }
 
 export async function updateCategory(
   id: string,
   input: { name: string; imageUrl?: string },
-) {
+): Promise<ActionResult> {
   const client = getAdminClient();
-  if (!client) return;
+  if (!client) return { success: false, message: "El backend no está configurado." };
 
   const baseSlug = slugify(input.name) || "categoria";
   const slug = await ensureUniqueSlug("categories", baseSlug, id);
@@ -248,22 +258,26 @@ export async function updateCategory(
 
   revalidatePath("/", "layout");
   revalidatePath("/admin/categorias");
+
+  return { success: true, message: "Categoría actualizada correctamente" };
 }
 
-export async function deleteCategory(id: string) {
+export async function deleteCategory(id: string): Promise<ActionResult> {
   const client = getAdminClient();
-  if (!client) return;
+  if (!client) return { success: false, message: "El backend no está configurado." };
   await client.from("categories").delete().eq("id", id);
   revalidatePath("/", "layout");
+
+  return { success: true, message: "Categoría eliminada correctamente" };
 }
 
 /* ------------------------------------------------------------------ */
 /* Servicios                                                          */
 /* ------------------------------------------------------------------ */
 
-export async function createService(input: ServiceInput) {
+export async function createService(input: ServiceInput): Promise<ActionResult> {
   const client = getAdminClient();
-  if (!client) return;
+  if (!client) return { success: false, message: "El backend no está configurado." };
 
   const baseSlug = slugify(input.name) || "servicio";
   const slug = await ensureUniqueSlug("services", baseSlug);
@@ -283,11 +297,13 @@ export async function createService(input: ServiceInput) {
   revalidatePath("/", "layout");
   revalidatePath("/servicios", "layout");
   revalidatePath("/admin/servicios");
+
+  return { success: true, message: "Servicio creado correctamente" };
 }
 
-export async function updateService(id: string, input: ServiceInput) {
+export async function updateService(id: string, input: ServiceInput): Promise<ActionResult> {
   const client = getAdminClient();
-  if (!client) return;
+  if (!client) return { success: false, message: "El backend no está configurado." };
 
   const baseSlug = slugify(input.name) || "servicio";
   const slug = await ensureUniqueSlug("services", baseSlug, id);
@@ -311,11 +327,13 @@ export async function updateService(id: string, input: ServiceInput) {
   revalidatePath("/", "layout");
   revalidatePath("/servicios", "layout");
   revalidatePath("/admin/servicios");
+
+  return { success: true, message: "Servicio actualizado correctamente" };
 }
 
-export async function deleteService(id: string) {
+export async function deleteService(id: string): Promise<ActionResult> {
   const client = getAdminClient();
-  if (!client) return;
+  if (!client) return { success: false, message: "El backend no está configurado." };
 
   const { data } = await client.from("services").select("images").eq("id", id).single();
   const service = data as { images?: string[] } | null;
@@ -329,6 +347,8 @@ export async function deleteService(id: string) {
   revalidatePath("/", "layout");
   revalidatePath("/servicios", "layout");
   revalidatePath("/admin/servicios");
+
+  return { success: true, message: "Servicio eliminado correctamente" };
 }
 
 const SERVICE_TOGGLE: Record<string, string> = {
@@ -359,9 +379,9 @@ export async function toggleService(id: string, field: "active" | "featured") {
 /* Categorías de servicios                                            */
 /* ------------------------------------------------------------------ */
 
-export async function createServiceCategory(input: { name: string; imageUrl?: string }) {
+export async function createServiceCategory(input: { name: string; imageUrl?: string }): Promise<ActionResult> {
   const client = getAdminClient();
-  if (!client) return;
+  if (!client) return { success: false, message: "El backend no está configurado." };
 
   const baseSlug = slugify(input.name) || "servicio";
   const slug = await ensureUniqueSlug("service_categories", baseSlug);
@@ -375,14 +395,16 @@ export async function createServiceCategory(input: { name: string; imageUrl?: st
 
   revalidatePath("/", "layout");
   revalidatePath("/admin/servicios-categorias");
+
+  return { success: true, message: "Categoría de servicio creada correctamente" };
 }
 
 export async function updateServiceCategory(
   id: string,
   input: { name: string; imageUrl?: string },
-) {
+): Promise<ActionResult> {
   const client = getAdminClient();
-  if (!client) return;
+  if (!client) return { success: false, message: "El backend no está configurado." };
 
   const baseSlug = slugify(input.name) || "servicio";
   const slug = await ensureUniqueSlug("service_categories", baseSlug, id);
@@ -399,23 +421,29 @@ export async function updateServiceCategory(
 
   revalidatePath("/", "layout");
   revalidatePath("/admin/servicios-categorias");
+
+  return { success: true, message: "Categoría de servicio actualizada correctamente" };
 }
 
-export async function deleteServiceCategory(id: string) {
+export async function deleteServiceCategory(id: string): Promise<ActionResult> {
   const client = getAdminClient();
-  if (!client) return;
+  if (!client) return { success: false, message: "El backend no está configurado." };
   await client.from("service_categories").delete().eq("id", id);
   revalidatePath("/", "layout");
+
+  return { success: true, message: "Categoría de servicio eliminada correctamente" };
 }
 
 /* ------------------------------------------------------------------ */
 /* Configuración de la web                                            */
 /* ------------------------------------------------------------------ */
 
-export async function saveSiteSettings(values: Record<string, unknown>) {
+export async function saveSiteSettings(values: Record<string, unknown>): Promise<ActionResult> {
   await saveSettingsRaw(values);
   revalidatePath("/", "layout");
   revalidatePath("/admin/configuracion");
+
+  return { success: true, message: "Cambios guardados correctamente" };
 }
 
 /* ------------------------------------------------------------------ */
