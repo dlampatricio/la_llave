@@ -66,7 +66,8 @@ export function CategoryForm({ action, initial, compact }: Props) {
     }
 
     return (
-      <form onSubmit={handleSubmit(onSubmit)} className="flex items-start gap-1.5">
+      <form onSubmit={handleSubmit(onSubmit)} className="flex items-center gap-2">
+        <ImageManager images={images} onChange={setImages} max={1} label="" />
         <div>
           <Input
             autoFocus
