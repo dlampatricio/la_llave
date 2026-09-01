@@ -27,10 +27,10 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
       <ProductForm
         categories={categories}
         initialImages={product.images}
+        initialSku={product.sku}
         initial={{
           id: product.id,
           name: product.name,
-          sku: product.sku ?? "",
           categoryId: product.category.id,
           price: product.price,
           wasPrice: product.wasPrice ?? undefined,

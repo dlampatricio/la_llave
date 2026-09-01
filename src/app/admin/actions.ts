@@ -59,6 +59,46 @@ async function ensureUniqueSlug(
   return candidate;
 }
 
+function extractInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 3);
+}
+
+async function generateSku(categoryId: string): Promise<string> {
+  const client = getAdminClient();
+  if (!client) return "SKU-001";
+
+  const { data: cat } = await client
+    .from("categories")
+    .select("name")
+    .eq("id", categoryId)
+    .single();
+
+  const prefix = extractInitials((cat as { name: string } | null)?.name ?? "XX");
+
+  const { data } = await client
+    .from("products")
+    .select("sku")
+    .like("sku", `${prefix}-%`)
+    .order("sku", { ascending: false })
+    .limit(1);
+
+  const lastSku = (data as { sku: string }[] | null)?.[0]?.sku;
+  let nextNum = 1;
+
+  if (lastSku) {
+    const match = lastSku.match(/-(\d+)$/);
+    if (match) nextNum = parseInt(match[1], 10) + 1;
+  }
+
+  return `${prefix}-${String(nextNum).padStart(3, "0")}`;
+}
+
 /* ------------------------------------------------------------------ */
 /* Imágenes (subida por archivo, optimizadas con Canvas en el cliente) */
 /* ------------------------------------------------------------------ */
@@ -105,11 +145,12 @@ export async function createProduct(input: ProductInput): Promise<ActionResult> 
 
   const baseSlug = slugify(input.name) || "producto";
   const slug = await ensureUniqueSlug("products", baseSlug);
+  const sku = await generateSku(input.categoryId);
 
   await client.from("products").insert({
     name: input.name,
     slug,
-    sku: input.sku ?? null,
+    sku,
     category_id: input.categoryId,
     price: input.price,
     was_price: input.wasPrice ?? null,

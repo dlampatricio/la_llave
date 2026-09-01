@@ -13,7 +13,6 @@ import { useToast } from "@/components/toast-provider";
 
 const productSchema = z.object({
   name: z.string().min(2, "El nombre es obligatorio (mínimo 2 caracteres)"),
-  sku: z.string().optional(),
   categoryId: z.string().min(1, "Selecciona una categoría"),
   price: z.number({ message: "El precio es obligatorio" }).positive("El precio debe ser mayor a 0"),
   wasPrice: z.number().positive("El precio anterior debe ser mayor a 0").optional(),
@@ -33,9 +32,10 @@ type Props = {
   categories: { id: string; name: string }[];
   initial?: ProductFormValues & { id?: string };
   initialImages?: string[];
+  initialSku?: string | null;
 };
 
-export function ProductForm({ categories, initial, initialImages = [] }: Props) {
+export function ProductForm({ categories, initial, initialImages = [], initialSku }: Props) {
   const router = useRouter();
   const { toast } = useToast();
   const [images, setImages] = useState<string[]>(initialImages);
@@ -49,7 +49,6 @@ export function ProductForm({ categories, initial, initialImages = [] }: Props) 
     resolver: zodResolver(productSchema),
     defaultValues: {
       name: "",
-      sku: "",
       categoryId: "",
       price: undefined,
       wasPrice: undefined,
@@ -99,34 +98,38 @@ export function ProductForm({ categories, initial, initialImages = [] }: Props) 
           <FieldError message={errors.name?.message} />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        {initial?.id && initialSku && (
           <div>
-            <Label htmlFor="sku">Código / SKU</Label>
-            <Input id="sku" {...register("sku")} placeholder="Ej: TL-750W-13" />
+            <Label>Código / SKU</Label>
+            <Input value={initialSku} disabled className="bg-muted" />
+            <p className="mt-1 text-xs text-muted-foreground">
+              El SKU se genera automáticamente al crear el producto.
+            </p>
           </div>
-          <div>
-            <Label htmlFor="categoryId">Categoría *</Label>
-            <Controller
-              name="categoryId"
-              control={control}
-              render={({ field }) => (
-                <Select
-                  id="categoryId"
-                  value={field.value ?? ""}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                >
-                  <option value="">Selecciona…</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            />
-            <FieldError message={errors.categoryId?.message} />
-          </div>
+        )}
+
+        <div>
+          <Label htmlFor="categoryId">Categoría *</Label>
+          <Controller
+            name="categoryId"
+            control={control}
+            render={({ field }) => (
+              <Select
+                id="categoryId"
+                value={field.value ?? ""}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+              >
+                <option value="">Selecciona…</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+          />
+          <FieldError message={errors.categoryId?.message} />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
